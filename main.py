@@ -16,12 +16,16 @@ ENTRY = (
 
 EXPECTED_CHARS = 144
 
+# The gate allows 1 to 280 UTF-8 characters; keep the cap as a named
+# constant so the check and the docstring cannot drift apart.
+MAX_CHARS = 280
+
 
 def check_line(line):
     """Validate a candidate entry line.
 
     Returns (True, "") when the line is acceptable, otherwise
-    (False, reason). Rejects empty lines, lines over 280 characters,
+    (False, reason). Rejects empty lines, lines over MAX_CHARS characters,
     lines containing a newline, and lines whose byte length is not 144.
     """
     if not line:
@@ -30,8 +34,8 @@ def check_line(line):
         return False, "line is only whitespace"
     if "\n" in line or "\r" in line:
         return False, "line contains a newline"
-    if len(line) > 280:
-        return False, "line is over 280 characters"
+    if len(line) > MAX_CHARS:
+        return False, f"line is over {MAX_CHARS} characters"
     if len(line.encode("utf-8")) != EXPECTED_CHARS:
         return False, "line is not 144 bytes"
     return True, ""
